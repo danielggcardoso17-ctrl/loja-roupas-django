@@ -1,2 +1,3 @@
 [tool.ruff]
 extend-exclude = ["*/migrations/*"]
+ignore = ["RUF012"]
