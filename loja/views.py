@@ -43,7 +43,7 @@ def produto(request, id):
     cores = list(dict.fromkeys(v.cor for v in variacoes))
     produto_dados = {
         'nome': item.nome,
-        'preco': str(item.preco),
+        'preco': f'{item.preco:.2f}'.replace('.', ','),
         'whatsapp_numero': settings.WHATSAPP_NUMERO,
     }
 
