@@ -10,9 +10,10 @@ class VariacaoInline(admin.TabularInline):
 
 
 class ProdutoAdmin(admin.ModelAdmin):
-    list_display = ('nome', 'preco', 'disponivel')
-    list_filter = ('disponivel',)
-    search_fields = ('nome', 'descricao')
+    list_display = ('nome', 'categoria', 'preco', 'disponivel', 'criado_em')
+    list_filter = ('categoria', 'disponivel')
+    search_fields = ('nome', 'descricao', 'categoria')
+    readonly_fields = ('criado_em',)
     inlines = [VariacaoInline]
 
 

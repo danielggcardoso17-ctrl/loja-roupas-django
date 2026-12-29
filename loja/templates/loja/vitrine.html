@@ -50,6 +50,24 @@
     </div>
   </div>
 
+  <!-- Botões de categoria -->
+  <nav aria-label="Categorias" class="flex flex-wrap gap-2 mb-6 sm:mb-8">
+    <a
+      href="{% url 'vitrine' %}{% if busca %}?q={{ busca|urlencode }}{% endif %}"
+      class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full text-sm font-medium transition-colors {% if not categoria_atual %}bg-stone-900 text-white shadow-sm{% else %}bg-white text-stone-700 border border-stone-200 hover:border-stone-400 hover:text-stone-900{% endif %}"
+    >
+      Todas
+    </a>
+    {% for valor, nome in categorias %}
+    <a
+      href="{% url 'vitrine' %}?categoria={{ valor|urlencode }}{% if busca %}&q={{ busca|urlencode }}{% endif %}"
+      class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full text-sm font-medium transition-colors {% if categoria_atual == valor %}bg-stone-900 text-white shadow-sm{% else %}bg-white text-stone-700 border border-stone-200 hover:border-stone-400 hover:text-stone-900{% endif %}"
+    >
+      {{ nome }}
+    </a>
+    {% endfor %}
+  </nav>
+
   <!-- Grade responsiva: 2 colunas no celular, 3 no tablet, 4 no computador -->
   <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
     {% for produto in produtos %}
@@ -133,6 +151,20 @@
     <div
       class="col-span-full bg-white rounded-2xl border border-stone-200/80 shadow-sm px-6 py-14 text-center"
     >
+      {% if busca or categoria_atual %}
+      <p class="text-base sm:text-lg font-medium text-stone-800">
+        Nenhuma peça encontrada para essa busca.
+      </p>
+      <p class="mt-2 text-sm text-stone-500 max-w-md mx-auto">
+        Tente pesquisar por outro termo ou escolher outra categoria.
+      </p>
+      <a
+        href="{% url 'vitrine' %}"
+        class="mt-5 inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-medium hover:bg-rose-900 transition-colors"
+      >
+        Limpar busca e filtros
+      </a>
+      {% else %}
       <p class="text-base sm:text-lg font-medium text-stone-800">
         Nenhum produto disponível no momento.
       </p>
@@ -146,6 +178,7 @@
       >
         Falar pelo WhatsApp
       </a>
+      {% endif %}
     </div>
     {% endfor %}
   </div>

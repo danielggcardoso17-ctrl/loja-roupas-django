@@ -85,9 +85,13 @@
           <!-- 2. Barra de pesquisa (visual por enquanto; sempre visível no celular e no computador) -->
           <form
             role="search"
-            onsubmit="return false;"
+            method="get"
+            action="{% url 'vitrine' %}"
             class="order-last w-full md:order-none md:w-auto md:flex-1 md:max-w-md"
           >
+            {% if categoria_atual %}
+            <input type="hidden" name="categoria" value="{{ categoria_atual }}" />
+            {% endif %}
             <label for="campo-busca" class="sr-only"
               >Buscar peças na loja</label
             >
@@ -109,6 +113,8 @@
               <input
                 id="campo-busca"
                 type="search"
+                name="q"
+                value="{{ busca }}"
                 placeholder="Buscar vestidos, blusas, cores..."
                 class="w-full min-h-[44px] pl-11 pr-4 py-2 rounded-full bg-stone-100/90 border border-stone-200 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-rose-300 focus:ring-2 focus:ring-rose-200/70 transition"
               />

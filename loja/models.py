@@ -3,11 +3,28 @@ from django.db import models
 
 # Create your models here.
 class Produto(models.Model):
+    CATEGORIA_CHOICES = [
+        ('vestidos', 'Vestidos'),
+        ('blusas', 'Blusas'),
+        ('saias', 'Saias'),
+        ('calcas', 'Calças'),
+        ('conjuntos', 'Conjuntos'),
+        ('outros', 'Outros'),
+    ]
     nome = models.CharField(max_length=120)
     descricao = models.TextField(blank=True, null=True)
     preco = models.DecimalField(max_digits=8, decimal_places=2)
     imagem = models.ImageField(upload_to='produtos/', blank=True, null=True)
     disponivel = models.BooleanField(default=True)
+    categoria = models.CharField(
+        max_length=20,
+        choices=CATEGORIA_CHOICES,
+        default='outros',
+    )
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-criado_em', '-id']
 
     def __str__(self):
         return self.nome
