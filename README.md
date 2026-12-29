@@ -20,12 +20,12 @@ E-commerce de roupas femininas feito em Django, para a minha mãe começar a ven
 - Página do produto ao clicar no cartão, com foto maior, descrição, preço e escolha de tamanho e cor
 - Variação sem estoque não pode ser escolhida, e combinação que não existe não pode ser pedida
 - Botão "Pedir pelo WhatsApp" dentro da página do produto, com a mensagem já pronta com nome da peça, tamanho, cor e preço com vírgula
+- Botão flutuante de WhatsApp sempre visível na vitrine e na página do produto
 - O número de WhatsApp e a chave secreta do Django ficam fora do código, em arquivo `.env`, que não vai para o GitHub
 - 13 testes automáticos cobrindo vitrine, busca, categorias, ordenação, página do produto e variações
 
 ## Próximos passos
 
-- Botão flutuante de WhatsApp
 - Preço com vírgula também na vitrine e na página do produto
 - Selos de peça nova e estoque baixo
 - Informações para compartilhamento do link da loja
