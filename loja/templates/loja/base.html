@@ -86,7 +86,7 @@
           <form
             role="search"
             method="get"
-            action="{% url 'vitrine' %}"
+            action="{% url 'vitrine' %}#produtos"
             class="order-last w-full md:order-none md:w-auto md:flex-1 md:max-w-md"
           >
             {% if categoria_atual %}
@@ -335,7 +335,7 @@
     </a>
     {% endif %}
 
-    <!-- JavaScript simples apenas para abrir e fechar o menu no celular -->
+    <!-- JavaScript simples: menu mobile e atualização parcial da vitrine -->
     <script>
       const btnMenu = document.getElementById("btn-menu-mobile");
       const menuMobile = document.getElementById("menu-mobile");
@@ -358,6 +358,231 @@
       linksMobile.forEach((link) => {
         link.addEventListener("click", () => alternarMenu(false));
       });
+
+      const campoBusca = document.getElementById("campo-busca");
+      const formBusca = campoBusca ? campoBusca.form : null;
+      const secaoProdutos = document.getElementById("produtos");
+      let buscaAplicada = campoBusca ? campoBusca.value.trim() : "";
+      let temporizadorLimparBusca;
+
+      if (campoBusca && formBusca) {
+        campoBusca.addEventListener("input", () => {
+          clearTimeout(temporizadorLimparBusca);
+
+          if (buscaAplicada !== "" && campoBusca.value.trim() === "") {
+            temporizadorLimparBusca = setTimeout(() => {
+              formBusca.requestSubmit();
+            }, 700);
+          }
+        });
+      }
+
+      if (secaoProdutos && formBusca && campoBusca) {
+        const urlVitrine = new URL(
+          formBusca.getAttribute("action") || "/",
+          window.location.origin,
+        );
+        const caminhoVitrine = urlVitrine.pathname;
+
+        let controladorRequisicao = null;
+        let requisicaoAtualId = 0;
+        let chaveUrlAtual = window.location.pathname + window.location.search;
+
+        secaoProdutos.classList.add("transition-opacity", "duration-150");
+
+        function definirCarregando(carregando) {
+          secaoProdutos.classList.toggle("opacity-60", carregando);
+          secaoProdutos.setAttribute("aria-busy", String(carregando));
+        }
+
+        function sincronizarFormulario(doc) {
+          const novoCampoBusca = doc.getElementById("campo-busca");
+          const novoValorBusca = novoCampoBusca ? novoCampoBusca.value : "";
+          campoBusca.value = novoValorBusca;
+          buscaAplicada = novoValorBusca.trim();
+
+          const novaCategoriaInput = doc.querySelector(
+            'form[role="search"] input[name="categoria"]',
+          );
+          const novaCategoria = novaCategoriaInput
+            ? novaCategoriaInput.value.trim()
+            : "";
+
+          let inputCategoria = formBusca.querySelector(
+            'input[name="categoria"]',
+          );
+          if (novaCategoria) {
+            if (!inputCategoria) {
+              inputCategoria = document.createElement("input");
+              inputCategoria.type = "hidden";
+              inputCategoria.name = "categoria";
+              formBusca.prepend(inputCategoria);
+            }
+            inputCategoria.value = novaCategoria;
+          } else if (inputCategoria) {
+            inputCategoria.remove();
+          }
+        }
+
+        function construirUrlBusca() {
+          const destino = new URL(caminhoVitrine, window.location.origin);
+          const params = new URLSearchParams();
+          const inputCategoria = formBusca.querySelector(
+            'input[name="categoria"]',
+          );
+          const categoriaValor = inputCategoria
+            ? inputCategoria.value.trim()
+            : "";
+          const termoBusca = campoBusca.value.trim();
+
+          if (categoriaValor) {
+            params.set("categoria", categoriaValor);
+          }
+          if (termoBusca) {
+            params.set("q", termoBusca);
+          }
+
+          destino.search = params.toString();
+          destino.hash = urlVitrine.hash || "#produtos";
+          return destino;
+        }
+
+        async function atualizarVitrine(
+          urlDestino,
+          { atualizarHistorico = true } = {},
+        ) {
+          if (controladorRequisicao) {
+            controladorRequisicao.abort();
+          }
+          controladorRequisicao = new AbortController();
+          const idDestaRequisicao = ++requisicaoAtualId;
+
+          const urlRequisicao = new URL(urlDestino.href);
+          urlRequisicao.hash = "";
+
+          definirCarregando(true);
+
+          try {
+            const resposta = await fetch(urlRequisicao.href, {
+              signal: controladorRequisicao.signal,
+              headers: { "X-Requested-With": "fetch" },
+            });
+
+            if (!resposta.ok) {
+              throw new Error(`HTTP ${resposta.status}`);
+            }
+
+            const html = await resposta.text();
+            if (idDestaRequisicao !== requisicaoAtualId) {
+              return;
+            }
+
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const novaSecaoProdutos = doc.getElementById("produtos");
+            if (!novaSecaoProdutos) {
+              throw new Error("Seção #produtos não encontrada na resposta.");
+            }
+
+            secaoProdutos.innerHTML = novaSecaoProdutos.innerHTML;
+            sincronizarFormulario(doc);
+
+            const novaChave = urlDestino.pathname + urlDestino.search;
+            chaveUrlAtual = novaChave;
+
+            if (atualizarHistorico) {
+              const urlHistorico =
+                urlDestino.pathname + urlDestino.search + urlDestino.hash;
+              const urlAtualCompleta =
+                window.location.pathname +
+                window.location.search +
+                window.location.hash;
+
+              if (urlHistorico !== urlAtualCompleta) {
+                window.history.pushState({ vitrine: true }, "", urlHistorico);
+              }
+            }
+          } catch (erro) {
+            if (
+              erro.name === "AbortError" ||
+              idDestaRequisicao !== requisicaoAtualId
+            ) {
+              return;
+            }
+
+            if (atualizarHistorico) {
+              window.location.assign(urlDestino.href);
+            } else {
+              window.location.reload();
+            }
+          } finally {
+            if (idDestaRequisicao === requisicaoAtualId) {
+              definirCarregando(false);
+            }
+          }
+        }
+
+        secaoProdutos.addEventListener("click", (event) => {
+          if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+
+          const link = event.target.closest("a[href]");
+          if (
+            !link ||
+            !secaoProdutos.contains(link) ||
+            (link.target && link.target !== "_self") ||
+            link.hasAttribute("download")
+          ) {
+            return;
+          }
+
+          const urlDestino = new URL(link.href, window.location.origin);
+          if (
+            urlDestino.origin !== window.location.origin ||
+            urlDestino.pathname !== caminhoVitrine
+          ) {
+            return;
+          }
+
+          const ehCategoria = Boolean(
+            link.closest('nav[aria-label="Categorias"]'),
+          );
+          const ehLimparFiltros = urlDestino.hash === "#produtos";
+          if (!ehCategoria && !ehLimparFiltros) {
+            return;
+          }
+
+          event.preventDefault();
+          clearTimeout(temporizadorLimparBusca);
+          atualizarVitrine(urlDestino, { atualizarHistorico: true });
+        });
+
+        formBusca.addEventListener("submit", (event) => {
+          event.preventDefault();
+          clearTimeout(temporizadorLimparBusca);
+          const urlDestino = construirUrlBusca();
+          atualizarVitrine(urlDestino, { atualizarHistorico: true });
+        });
+
+        window.addEventListener("popstate", () => {
+          const novaChave = window.location.pathname + window.location.search;
+          if (novaChave === chaveUrlAtual) {
+            return;
+          }
+
+          clearTimeout(temporizadorLimparBusca);
+          atualizarVitrine(new URL(window.location.href), {
+            atualizarHistorico: false,
+          });
+        });
+      }
     </script>
     {% block scripts %} {% endblock %}
   </body>

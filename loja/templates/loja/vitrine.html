@@ -53,14 +53,14 @@
   <!-- Botões de categoria -->
   <nav aria-label="Categorias" class="flex flex-wrap gap-2 mb-6 sm:mb-8">
     <a
-      href="{% url 'vitrine' %}{% if busca %}?q={{ busca|urlencode }}{% endif %}"
+      href="{% url 'vitrine' %}{% if busca %}?q={{ busca|urlencode }}{% endif %}#produtos"
       class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full text-sm font-medium transition-colors {% if not categoria_atual %}bg-stone-900 text-white shadow-sm{% else %}bg-white text-stone-700 border border-stone-200 hover:border-stone-400 hover:text-stone-900{% endif %}"
     >
       Todas
     </a>
     {% for valor, nome in categorias %}
     <a
-      href="{% url 'vitrine' %}?categoria={{ valor|urlencode }}{% if busca %}&q={{ busca|urlencode }}{% endif %}"
+      href="{% url 'vitrine' %}?categoria={{ valor|urlencode }}{% if busca %}&q={{ busca|urlencode }}{% endif %}#produtos"
       class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full text-sm font-medium transition-colors {% if categoria_atual == valor %}bg-stone-900 text-white shadow-sm{% else %}bg-white text-stone-700 border border-stone-200 hover:border-stone-400 hover:text-stone-900{% endif %}"
     >
       {{ nome }}
@@ -159,7 +159,7 @@
         Tente pesquisar por outro termo ou escolher outra categoria.
       </p>
       <a
-        href="{% url 'vitrine' %}"
+        href="{% url 'vitrine' %}#produtos"
         class="mt-5 inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-full bg-stone-900 text-white text-sm font-medium hover:bg-rose-900 transition-colors"
       >
         Limpar busca e filtros

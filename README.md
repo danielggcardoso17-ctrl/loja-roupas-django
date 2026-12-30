@@ -14,6 +14,7 @@ E-commerce de roupas femininas feito em Django, para a minha mãe começar a ven
 - Fontes Montserrat nos títulos e Inter nos textos
 - Busca de verdade por nome, descrição, categoria e cor da variação
 - Filtro por categoria funcionando junto com a busca
+- Troca de categoria e pesquisa sem recarregar a página nem mover o scroll, e limpeza automática ao apagar a pesquisa
 - Mensagem própria quando a busca ou o filtro não encontra nenhuma peça, com botão para limpar busca e filtros
 - Produtos cadastrados mais recentemente aparecem primeiro na vitrine
 - A vitrine mostra só produtos disponíveis e com pelo menos uma variação em estoque
